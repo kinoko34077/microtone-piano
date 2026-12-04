@@ -31,7 +31,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) {
+  if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) {
     return;
   }
 
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match('./');
+          const cached = await caches.match('./', {cacheName: CACHE_VERSION});
           return cached || Response.error();
         }),
     );
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, {cacheName: CACHE_VERSION}).then((cached) => {
       if (cached) {
         return cached;
       }
