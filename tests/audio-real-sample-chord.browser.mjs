@@ -60,7 +60,9 @@ test('#30 real M4A cold/warm chord schedule timing (5 repeats, max not p95)', {t
           // Serve only an inert document at the real origin; modules and M4A
           // requests still use the original Vite server without interception.
           await page.setRequestInterception(true);
+          let servingBenchmarkDocument = true;
           const serveBenchmarkDocument = request => {
+            if (!servingBenchmarkDocument || request.interceptResolutionState().action === 'disabled') return;
             if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
               return request.respond({status: 200, contentType: 'text/html; charset=utf-8',
                 body: '<!doctype html><meta charset="utf-8"><title>Direct audio benchmark</title>'});
@@ -71,8 +73,9 @@ test('#30 real M4A cold/warm chord schedule timing (5 repeats, max not p95)', {t
           try {
             await page.goto(HOST + '/?chord-measure=' + repeat, {waitUntil: 'domcontentloaded'});
           } finally {
-            await page.setRequestInterception(false);
+            servingBenchmarkDocument = false;
             page.off('request', serveBenchmarkDocument);
+            await page.setRequestInterception(false);
           }
           assert.equal(await page.evaluate(() => document.getElementById('root') === null), true,
             'direct-engine benchmark must not mount the application');
