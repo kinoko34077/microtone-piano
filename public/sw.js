@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'mmwk-v2';
+const CACHE_VERSION = 'mmwk-v1';
 const APP_SHELL = [
   './',
   './manifest.webmanifest',
